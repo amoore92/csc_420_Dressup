@@ -1,38 +1,125 @@
+:root {
+  --bg: #0f1923;
+  --pink: #ff94e8;
+  --white: #ffffff;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+}
+
 .App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
   min-height: 100vh;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  padding: 2vmin;
+  box-sizing: border-box;
 }
 
-.App-link {
-  color: #61dafb;
+.screen {
+  position: relative;
+  width: min(100%, 753px);
+  aspect-ratio: 753 / 429;
+  background: var(--pink);
+  color: var(--white);
+  font-family: 'DIN Alternate', 'DIN', 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.title {
+  position: absolute;
+  top: 6.5%;
+  left: 2.5%;
+  margin: 0;
+  font-size: clamp(16px, 3.4vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.icon-btn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.icon-btn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.icon-btn .cutout {
+  fill: var(--pink);
+}
+
+.icon-btn:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.icon-btn:hover {
+  transform: scale(1.06);
+}
+
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+.icon-btn {
+  transition: transform 0.12s ease;
+}
+
+/* top right: headphones + settings */
+.top-right {
+  position: absolute;
+  top: 5%;
+  right: 3%;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  width: 17%;
+}
+
+.top-right .icon-btn {
+  position: static;
+}
+
+.top-right .icon-btn:first-child {
+  width: 41%;
+}
+
+.top-right .icon-btn:last-child {
+  width: 51%;
+}
+
+/* bottom row */
+.folder {
+  left: 8%;
+  bottom: 6.5%;
+  width: 9%;
+}
+
+.play {
+  left: 43.5%;
+  bottom: 6%;
+  width: 13.5%;
+}
+
+.help {
+  right: 3%;
+  bottom: 6.5%;
+  width: 9.5%;
 }
