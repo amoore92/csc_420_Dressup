@@ -24,3 +24,6 @@ yarn-error.log*
 
 # vite
 /dist
+
+# local AI tool config
+.ai/
