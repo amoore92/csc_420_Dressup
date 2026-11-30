@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/csc_420_dressup.iml" filepath="$PROJECT_DIR$/csc_420_dressup.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/csc_420_Dressup-main.iml" filepath="$PROJECT_DIR$/.idea/csc_420_Dressup-main.iml" />
     </modules>
   </component>
 </project>
