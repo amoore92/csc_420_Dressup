@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIES } from '../data/items.js';
 import { saveCharacterPNG } from '../render/compose.js';
+import { playSfx } from '../audio/sound.js';
 import RoomBackground from './RoomBackground.jsx';
 import PreviewCanvas from './PreviewCanvas.jsx';
 import CategoryGrid from './CategoryGrid.jsx';
@@ -13,6 +14,7 @@ export default function GameScreen({ character, dispatch, images, onOpenSettings
   const [flash, setFlash] = useState(0);
 
   const save = () => {
+    playSfx('confirm');
     saveCharacterPNG(character, images, { background: includeBackground });
     setFlash((n) => n + 1);
   };
@@ -51,10 +53,18 @@ export default function GameScreen({ character, dispatch, images, onOpenSettings
             character={character}
             dispatch={dispatch}
             images={images}
-            onBack={() => setOpenCategory(null)}
+            onBack={() => {
+              playSfx('clickOut');
+              setOpenCategory(null);
+            }}
           />
         ) : (
-          <CategoryGrid onSelect={setOpenCategory} />
+          <CategoryGrid
+            onSelect={(key) => {
+              playSfx('clickIn');
+              setOpenCategory(key);
+            }}
+          />
         )}
       </section>
     </div>

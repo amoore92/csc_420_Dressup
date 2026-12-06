@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getImageInfo } from '../render/analyze.js';
+import { playSfx } from '../audio/sound.js';
 import ColorSliders from './ColorSliders.jsx';
 import ItemThumb from './ItemThumb.jsx';
 import { BackIcon } from './Icons.jsx';
@@ -44,7 +45,10 @@ function SkinPicker({ category, character, dispatch, images }) {
             type="button"
             className={`skin-swatch ${character.skin === item.id ? 'selected' : ''}`}
             style={{ background: item.color }}
-            onClick={() => dispatch({ type: 'setSkin', skin: item.id })}
+            onClick={() => {
+              playSfx('clickIn');
+              dispatch({ type: 'setSkin', skin: item.id });
+            }}
             title={item.label}
             aria-label={item.label}
             aria-pressed={character.skin === item.id}
@@ -59,7 +63,11 @@ function ItemPicker({ category, character, dispatch, images }) {
   const { slot } = category;
   const equipped = character.equipped[slot];
   const color = character.colors[slot];
-  const equip = (itemId) => dispatch({ type: 'equip', slot, itemId });
+  // Click in when putting something on, click out when taking it off (None).
+  const equip = (itemId) => {
+    playSfx(itemId == null ? 'clickOut' : 'clickIn');
+    dispatch({ type: 'equip', slot, itemId });
+  };
 
   return (
     <>
@@ -127,6 +135,7 @@ function ExtrasPicker({ category, character, dispatch, images }) {
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelected(item.id);
+                    playSfx(on ? 'clickOut' : 'clickIn');
                     dispatch({ type: 'setToggle', id: item.id, on: !on });
                   }}
                 >

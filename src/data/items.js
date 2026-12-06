@@ -13,6 +13,13 @@ import shoes from '../assets/Shoes__l.png';
 import pants from '../assets/Pants_l.png';
 import shirt from '../assets/Shirts_.png';
 import afro from '../assets/Afro_.png';
+import ponytail from '../assets/Ponytail.png';
+import animalShirt from '../assets/Animal_shirt.png';
+import dress from '../assets/Dress.png';
+import leggings from '../assets/Leggings.png';
+import skirt from '../assets/Skirt.png';
+import boots from '../assets/Boots.png';
+import eyebrows from '../assets/Eyebrows.png';
 
 export const CANVAS_W = 1440;
 export const CANVAS_H = 2560;
@@ -22,6 +29,8 @@ export const CANVAS_H = 2560;
 //   slot:   which key of state.equipped the category writes to
 //   extras: independent on/off layers, each with its own color
 //           (alwaysOn: drawn every time, color-only, no switch)
+//   under:  optional, on a slot item: draw this item just below the named layer
+//           instead of at its slot's usual place in LAYER_ORDER
 export const CATEGORIES = {
   body: {
     label: 'Body',
@@ -41,28 +50,45 @@ export const CATEGORIES = {
     slot: 'hair',
     tintable: true,
     allowNone: true,
-    items: [{ id: 'afro', label: 'Afro', src: afro }],
+    items: [
+      { id: 'afro', label: 'Afro', src: afro },
+      { id: 'ponytail', label: 'Ponytail', src: ponytail },
+    ],
   },
+  // Every top (the dress included) is drawn above the bottom slot, so the
+  // dress always sits on top of any pants, leggings or skirt.
   tops: {
     label: 'Tops',
     slot: 'top',
     tintable: true,
-    allowNone: true,
-    items: [{ id: 'offShoulderSweater', label: 'Off-shoulder sweater', src: shirt }],
+    allowNone: false, // always wearing a top
+    items: [
+      { id: 'offShoulderSweater', label: 'Off-shoulder sweater', src: shirt },
+      { id: 'animalShirt', label: 'Animal print shirt', src: animalShirt },
+      { id: 'dress', label: 'Dress', src: dress },
+    ],
   },
   bottom: {
     label: 'Bottom',
     slot: 'bottom',
     tintable: true,
-    allowNone: true,
-    items: [{ id: 'trousers', label: 'Trousers', src: pants }],
+    allowNone: false, // always wearing a bottom
+    items: [
+      { id: 'trousers', label: 'Trousers', src: pants },
+      // Leggings tuck into footwear, so they go under the shoes layer.
+      { id: 'leggings', label: 'Leggings', src: leggings, under: 'shoes' },
+      { id: 'skirt', label: 'Skirt', src: skirt },
+    ],
   },
   shoes: {
     label: 'Shoes',
     slot: 'shoes',
     tintable: true,
     allowNone: true,
-    items: [{ id: 'heels', label: 'Heels', src: shoes }],
+    items: [
+      { id: 'heels', label: 'Heels', src: shoes },
+      { id: 'boots', label: 'Boots', src: boots },
+    ],
   },
   extras: {
     label: 'Extras',
@@ -80,7 +106,15 @@ export const CATEGORIES = {
 // Order of the six star buttons (3x2 grid, left-to-right, top-to-bottom).
 export const CATEGORY_ORDER = ['body', 'hair', 'tops', 'bottom', 'shoes', 'extras'];
 
-// Draw order, bottom -> top. Ids are 'body', an extras id, or an equipped slot.
+// Layers that are always drawn and have no UI. `colorFrom` names the layer
+// whose color they copy (null = drawn untinted).
+export const FIXED_LAYERS = {
+  // Eyebrows always match the hair color, even when no hair is equipped.
+  eyebrows: { src: eyebrows, colorFrom: 'hair' },
+};
+
+// Draw order, bottom -> top. Ids are 'body', an extras id, a FIXED_LAYERS id,
+// or an equipped slot.
 // Eyes go under the body: the skin bases have transparent holes where the iris
 // shows through, and the body's linework then covers the iris edges.
 export const LAYER_ORDER = [
@@ -92,6 +126,7 @@ export const LAYER_ORDER = [
   'shoes',
   'bottom',
   'top',
+  'eyebrows',
   'hair',
 ];
 
@@ -123,7 +158,10 @@ export const DEFAULT_STATE = {
 };
 
 // Every image src, for preloading.
-export const ALL_SRCS = Object.values(CATEGORIES).flatMap((c) => c.items.map((i) => i.src));
+export const ALL_SRCS = [
+  ...Object.values(CATEGORIES).flatMap((c) => c.items.map((i) => i.src)),
+  ...Object.values(FIXED_LAYERS).map((l) => l.src),
+];
 
 const findItem = (category, id) => CATEGORIES[category].items.find((i) => i.id === id);
 
@@ -143,13 +181,26 @@ export function resolveLayers(state) {
     if (id === 'body') {
       const item = findItem('body', state.skin);
       if (item) layers.push({ id, src: item.src, color: null });
+    } else if (FIXED_LAYERS[id]) {
+      const { src, colorFrom } = FIXED_LAYERS[id];
+      layers.push({ id, src, color: colorFrom ? state.colors[colorFrom] : null });
     } else if (EXTRA_IDS.has(id)) {
       const item = findItem('extras', id);
       if (item.alwaysOn || state.toggles[id]) layers.push({ id, src: item.src, color: state.colors[id] });
     } else if (SLOT_TO_CATEGORY[id]) {
       const itemId = state.equipped[id];
       const item = itemId && findItem(SLOT_TO_CATEGORY[id], itemId);
-      if (item) layers.push({ id, src: item.src, color: state.colors[id] });
+      if (item) layers.push({ id, src: item.src, color: state.colors[id], under: item.under });
+    }
+  }
+
+  // Move items with `under` to just below their target layer (if it's drawn).
+  for (const layer of layers.filter((l) => l.under)) {
+    const from = layers.indexOf(layer);
+    const to = layers.findIndex((l) => l.id === layer.under);
+    if (to !== -1 && to < from) {
+      layers.splice(from, 1);
+      layers.splice(to, 0, layer);
     }
   }
   return layers;

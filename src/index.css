@@ -712,3 +712,17 @@ button:disabled {
 .modal .big-button {
   font-size: 2.6cqw;
 }
+
+.credits {
+  max-width: 40cqw;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 1.6cqw;
+  line-height: 1.4;
+  color: #e9e1f5;
+}
+
+.credits p {
+  margin: 0 0 1cqw;
+}

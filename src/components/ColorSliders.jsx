@@ -1,4 +1,13 @@
 import { colorToCss } from '../render/compose.js';
+import { playSfx } from '../audio/sound.js';
+
+const SLIDER_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
+
+// One highlight sound per grab (not per value change while dragging).
+const onSliderPointerDown = () => playSfx('highlight');
+const onSliderKeyDown = (e) => {
+  if (!e.repeat && SLIDER_KEYS.has(e.key)) playSfx('highlight');
+};
 
 function Slider({ label, value, min, max, track, onChange }) {
   return (
@@ -10,6 +19,8 @@ function Slider({ label, value, min, max, track, onChange }) {
         max={max}
         value={value}
         style={{ '--track': track }}
+        onPointerDown={onSliderPointerDown}
+        onKeyDown={onSliderKeyDown}
         onChange={(e) => onChange(Number(e.target.value))}
       />
       <span className="slider-value">{value}</span>
