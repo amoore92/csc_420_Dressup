@@ -10,7 +10,7 @@ export default function MainMenu({ ready, error, onStart }) {
         <StarButton className="menu-deco d4" />
       </div>
       <h1 className="menu-title">Dress Up!</h1>
-      <p className="menu-subtitle">Step into the changing room</p>
+      <p className="menu-subtitle">Let's get ready for the concert!</p>
       <button className="big-button" onClick={onStart} disabled={!ready}>
         {ready ? 'Start' : 'Loading…'}
       </button>
