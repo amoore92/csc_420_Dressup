@@ -67,7 +67,7 @@ function SettingsMenu({ musicMuted, onToggleMusic, onCredits, onClose, onMainMen
         Back to game
       </button>
       <button className="big-button secondary" onClick={onToggleMusic} aria-pressed={musicMuted}>
-        {musicMuted ? 'Unmute music' : 'Mute music'}
+        {musicMuted ? 'Unmute' : 'Mute'}
       </button>
       <button className="big-button secondary" onClick={onCredits}>
         Credits
